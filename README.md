@@ -91,12 +91,28 @@ cp .env.example .env
 
 ### Run with Docker Compose
 
+#### Development mode
+
 ```bash
-docker-compose up --build
+docker compose -f docker-compose.dev.yml up --build
+```
+
+* Server: [http://localhost:8000](http://localhost:8000)
+* Django `runserver` auto-reloads source changes from `.:/app`.
+* `ALLOWED_HOSTS=*`; local CSRF origins are allowed; cookies are not secure-only.
+* `.env` is optional. `cp .env.example .env` can provide values; dev defaults work without it.
+* Set `DJANGO_DEBUG=false` or `DJANGO_ENV=production` to leave development mode.
+
+#### Production mode
+
+```bash
+docker compose -f docker-compose.yaml up --build
 ```
 
 * Server: [http://localhost:6969](http://localhost:6969)
 * Admin Panel: [http://localhost:6969/api/hitler/](http://localhost:6969/api/hitler)
+* Uses `.env`; production allowed hosts/CSRF origins can be set with `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+* `DJANGO_DEBUG=false` can be set for production.
 
 ---
 
