@@ -1,0 +1,51 @@
+# Development overrides. Run:
+#   docker compose -f docker-compose.dev.yml up --build
+# Optional: cp .env.example .env and edit values. No .env is required for local dev.
+services:
+  db:
+    container_name: pollz_dev_db
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pollz_db}
+      POSTGRES_USER: ${POSTGRES_USER:-pollz_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pollz_password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d ${POSTGRES_DB:-pollz_db} -U ${POSTGRES_USER:-pollz_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  web:
+    container_name: pollz_dev_web
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    entrypoint:
+      - /bin/sh
+      - -c
+      - python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000
+    environment:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "true"
+      ALLOWED_HOSTS: "*"
+      CSRF_TRUSTED_ORIGINS: "http://localhost:8000,http://127.0.0.1:8000,http://localhost:6969,http://127.0.0.1:6969"
+      CSRF_COOKIE_SECURE: "false"
+      SESSION_COOKIE_SECURE: "false"
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-dev-only}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-django-insecure-jwt-dev-only}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      POSTGRES_DB: ${POSTGRES_DB:-pollz_db}
+      POSTGRES_USER: ${POSTGRES_USER:-pollz_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pollz_password}
+
+volumes:
+  postgres_dev_data:

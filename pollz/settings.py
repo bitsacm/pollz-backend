@@ -43,18 +43,36 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DJANGO_ENV = os.getenv("DJANGO_ENV", "production").lower()
+IS_DEVELOPMENT = DJANGO_ENV == "development"
 
-ALLOWED_HOSTS = ["pollz.bits-acm.in", "pollz.online"]
-CSRF_TRUSTED_ORIGINS = ["https://pollz.bits-acm.in", "http://pollz.bits-acm.in", "http://pollz.online", "https://pollz.online"]
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
+
+if IS_DEVELOPMENT:
+    ALLOWED_HOSTS = ["*"]
+else:
+    ALLOWED_HOSTS = [
+        host.strip()
+        for host in os.getenv("ALLOWED_HOSTS", "pollz.bits-acm.in,pollz.online").split(",")
+        if host.strip()
+    ]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://pollz.bits-acm.in,http://pollz.bits-acm.in,http://pollz.online,https://pollz.online",
+    ).split(",")
+    if origin.strip()
+]
 
 CORS_ALLOW_CREDENTIALS = False
 CORS_ALLOWED_ORIGINS = [
     "https://pollz.bits-acm.in",
     "https://pollz.online",
 ]
-SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = not IS_DEVELOPMENT
 CSRF_COOKIE_SECURE = False
 # Optional: Allow credentials (cookies, authorization headers)
 
